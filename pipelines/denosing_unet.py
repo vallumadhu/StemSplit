@@ -1,3 +1,5 @@
+# I built this pipeline specifically for Hugging Face Spaces, not for local execution.
+
 import torch
 import librosa
 import numpy as np
