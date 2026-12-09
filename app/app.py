@@ -3,7 +3,7 @@ from queue import Empty, Full, Queue
 
 import numpy as np
 import sounddevice as sd
-import tkinter as tk
+import customtkinter as ctk
 
 from config import SR, CHUNK_DURATION, HOP_SAMPLES
 from inference import denoise_audio
@@ -84,62 +84,86 @@ def open_audio():
 
 def start():
     DENOISING.set()
-    start_btn.config(state="disabled")
-    stop_btn.config(state="normal")
+    start_btn.configure(state="disabled")
+    stop_btn.configure(state="normal")
     status.set("Noise cancellation on")
     open_audio()
 
 
 def stop(message="Bypass: original microphone audio"):
     DENOISING.clear()
-    start_btn.config(state="normal")
-    stop_btn.config(state="disabled")
+    start_btn.configure(state="normal")
+    stop_btn.configure(state="disabled")
     status.set(message)
 
 
 def on_close():
     STOP_EVENT.set()
-    start_btn.config(state="disabled")
-    stop_btn.config(state="disabled")
+    start_btn.configure(state="disabled")
+    stop_btn.configure(state="disabled")
     if worker is not None and worker.is_alive():
         root.after(100, on_close)
     else:
         root.destroy()
 
 
-#
+# UI
+ctk.set_appearance_mode("dark")          # "light", "dark", or "system"
+ctk.set_default_color_theme("blue")      # "blue", "green", "dark-blue"
+
+# UI
 if __name__ == "__main__":
-    root = tk.Tk()
+    root = ctk.CTk()
     root.title("U-Net Denoiser")
-    root.geometry("400x240")
+    root.geometry("400x260")
     root.resizable(False, False)
 
-    tk.Label(
+    title_font = ctk.CTkFont(family="Segoe UI", size=22, weight="bold")
+    status_font = ctk.CTkFont(family="Segoe UI", size=12)
+
+    ctk.CTkLabel(
         root,
         text="U-Net Denoiser",
-        font=("Segoe UI", 20, "bold"),
-    ).pack(pady=20)
+        font=title_font,
+    ).pack(pady=(30, 10))
 
-    status = tk.StringVar(value="Bypass: original microphone audio")
+    status = ctk.StringVar(value="Bypass: original microphone audio")
 
-    tk.Label(
+    ctk.CTkLabel(
         root,
         textvariable=status,
-        font=("Segoe UI", 10),
-        wraplength=360,
-    ).pack(pady=10)
+        font=status_font,
+        wraplength=340,
+        text_color=("gray20", "gray80"),
+    ).pack(pady=10, padx=20)
 
-    start_btn = tk.Button(root, text="Start", width=20, command=start)
-    start_btn.pack(pady=5)
+    button_frame = ctk.CTkFrame(root, fg_color="transparent")
+    button_frame.pack(pady=15)
 
-    stop_btn = tk.Button(
-        root,
-        text="Stop",
-        width=20,
-        command=stop,
-        state="disabled",
+    start_btn = ctk.CTkButton(
+        button_frame,
+        text="Start",
+        width=160,
+        height=36,
+        corner_radius=8,
+        fg_color="#2fa572",
+        hover_color="#248a5e",
+        command=start,
     )
-    stop_btn.pack(pady=5)
+    start_btn.pack(pady=6)
+
+    stop_btn = ctk.CTkButton(
+        button_frame,
+        text="Stop",
+        width=160,
+        height=36,
+        corner_radius=8,
+        fg_color="gray40",
+        hover_color="gray30",
+        state="disabled",
+        command=stop,
+    )
+    stop_btn.pack(pady=6)
 
     root.protocol("WM_DELETE_WINDOW", on_close)
     root.after_idle(open_audio)

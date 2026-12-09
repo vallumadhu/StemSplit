@@ -225,3 +225,5 @@ models/
 checkpoints/
 outputs/
 .venv/
+
+/app/unet_denoiser.pt
