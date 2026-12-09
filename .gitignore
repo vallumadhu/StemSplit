@@ -224,3 +224,4 @@ test/
 models/
 checkpoints/
 outputs/
+.venv/
